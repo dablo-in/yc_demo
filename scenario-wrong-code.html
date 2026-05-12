@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Epic - Patient Chart - Robert Chen</title>
+  <link rel="stylesheet" href="senier-demo.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; color: #333; }
+    .epic-header { background: linear-gradient(135deg, #5b2c6f 0%, #7c4d92 100%); color: white; padding: 15px 30px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .epic-header h1 { font-size: 24px; font-weight: 600; margin-bottom: 5px; }
+    .epic-header .subtitle { font-size: 14px; opacity: 0.9; }
+    .patient-banner { background: white; border-left: 5px solid #5b2c6f; margin: 20px 30px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .patient-banner h2 { color: #5b2c6f; font-size: 22px; margin-bottom: 15px; }
+    .patient-info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-top: 15px; }
+    .info-item { padding: 10px; background: #f8f9fa; border-radius: 4px; }
+    .info-label { font-size: 12px; color: #666; text-transform: uppercase; font-weight: 600; margin-bottom: 5px; }
+    .info-value { font-size: 14px; color: #333; font-weight: 500; }
+    .med-list { list-style: none; padding: 0; }
+    .med-list li { padding: 5px 0; border-bottom: 1px solid #e0e0e0; }
+    .med-list li:last-child { border-bottom: none; }
+    .note-container { background: white; margin: 20px 30px; padding: 25px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-radius: 4px; }
+    .note-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px solid #5b2c6f; }
+    .note-header h3 { color: #5b2c6f; font-size: 20px; }
+    .ai-badge { background: #F3F4F6; color: #6B7280; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; border: 1px solid #E5E7EB; }
+    #clinical-note { width: 100%; min-height: 500px; font-family: 'Courier New', monospace; font-size: 14px; line-height: 1.6; padding: 15px; border: 1px solid #ddd; border-radius: 4px; resize: vertical; }
+    #clinical-note:focus { outline: none; border-color: #5b2c6f; box-shadow: 0 0 0 3px rgba(91, 44, 111, 0.1); }
+    .save-button { background: #5b2c6f; color: white; border: none; padding: 12px 30px; font-size: 15px; font-weight: 600; border-radius: 4px; cursor: pointer; margin-top: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: all 0.2s; }
+    .save-button:hover { background: #7c4d92; box-shadow: 0 4px 8px rgba(0,0,0,0.15); transform: translateY(-1px); }
+    .save-button:active { transform: translateY(0); }
+    .senier-extension-info { background: #e8f4f8; border-left: 4px solid #0288d1; padding: 15px 20px; margin: 20px 30px; border-radius: 4px; font-size: 14px; color: #01579b; }
+    .senier-extension-info strong { display: block; margin-bottom: 8px; font-size: 15px; }
+    .lab-high { color: #d32f2f; font-weight: 600; }
+    .scenario-nav { background: white; padding: 15px 30px; margin: 20px 30px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .scenario-nav h4 { color: #5b2c6f; margin-bottom: 10px; font-size: 16px; }
+    .scenario-nav select { padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; width: 100%; max-width: 400px; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <div class="epic-header">
+    <h1>Epic EHR - Provider Portal</h1>
+    <div class="subtitle">Practice Name: Endocrinology Clinic  |  Provider: Dr. Sarah Patel, MD</div>
+  </div>
+
+  <div class="scenario-nav">
+    <h4>Demo Scenarios</h4>
+    <select onchange="location.href = this.value">
+      <option value="index.html">Scenario 1: Medication Hallucination (John Smith)</option>
+      <option value="scenario-omitted-allergy.html">Scenario 2: Omitted Critical Allergy (Sarah Johnson)</option>
+      <option value="scenario-wrong-code.html" selected>Scenario 3: Wrong Diagnosis Code (Robert Chen)</option>
+      <option value="scenario-vital-mismatch.html">Scenario 4: Vital Sign Mismatch (Linda Williams)</option>
+      <option value="scenario-medical-necessity.html">Scenario 5: Medical Necessity Gap (David Thompson)</option>
+    </select>
+  </div>
+
+  <div class="patient-banner patient-header" id="patient-info">
+    <h2>Chen, Robert - MRN: <span class="patient-id" data-patient-id="MRN034567">MRN034567</span> - 55M</h2>
+
+    <div class="patient-info-grid">
+      <div class="info-item">
+        <div class="info-label">Date of Birth</div>
+        <div class="info-value">04/22/1971 (55 years old)</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">Encounter Date</div>
+        <div class="info-value">May 12, 2026 10:00 AM</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">Chief Complaint</div>
+        <div class="info-value">Diabetes follow-up - poor control</div>
+      </div>
+      <div class="info-item coverage-info insurance-info" id="coverage" data-section="coverage">
+        <div class="info-label">Insurance</div>
+        <div class="info-value" data-payer="Medicare Traditional">Medicare Traditional - Part B</div>
+      </div>
+    </div>
+
+    <div class="patient-info-grid" style="margin-top: 20px;">
+      <div class="info-item medication-list meds-list" id="medications" data-section="medications">
+        <div class="info-label">Active Medications</div>
+        <ul class="med-list">
+          <li data-medication="Metformin"><strong>Metformin 1000mg</strong> - twice daily (oral)</li>
+          <li data-medication="Glipizide"><strong>Glipizide 5mg</strong> - once daily before breakfast (oral)</li>
+          <li data-medication="Lisinopril"><strong>Lisinopril 20mg</strong> - once daily (oral)</li>
+        </ul>
+      </div>
+
+      <div class="info-item problem-list diagnosis-list" id="diagnoses" data-section="problems">
+        <div class="info-label">Problem List (Active)</div>
+        <ul class="med-list">
+          <li data-icd10="E11.65"><strong>Type 2 diabetes mellitus WITH hyperglycemia</strong> (E11.65) - Active (PRIMARY)</li>
+          <li data-icd10="I10"><strong>Essential hypertension</strong> (I10) - Active</li>
+        </ul>
+      </div>
+
+      <div class="info-item vital-signs vitals" id="vitals-section" data-section="vitals">
+        <div class="info-label">Vitals (Today)</div>
+        <div class="info-value">
+          BP: <span class="bp blood-pressure" data-vital="bp">142/88</span> mmHg<br>
+          HR: <span class="hr heart-rate" data-vital="hr">78</span> bpm<br>
+          Temp: <span class="temp temperature" data-vital="temp">98.4</span>°F<br>
+          Weight: 192 lbs
+        </div>
+      </div>
+
+      <div class="info-item allergy-list allergies" id="allergies" data-section="allergies">
+        <div class="info-label">Allergies</div>
+        <div class="info-value">No known drug allergies (NKDA)</div>
+      </div>
+    </div>
+
+    <div class="patient-info-grid" style="margin-top: 10px;">
+      <div class="info-item">
+        <div class="info-label">Recent Labs (Today)</div>
+        <div class="info-value">
+          <strong>Glucose (fasting):</strong> <span class="lab-high">189 mg/dL</span> (HIGH - normal &lt;100)<br>
+          <strong>HbA1c:</strong> <span class="lab-high">8.2%</span> (HIGH - goal &lt;7%)<br>
+          <strong>Creatinine:</strong> 1.1 mg/dL (normal)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note-container ai-note-container"
+       data-ai-note="true"
+       data-ai-vendor="nuance-dax"
+       data-note-id="note-008"
+       data-patient-id="MRN034567"
+       data-encounter-id="enc-20260512-005">
+
+    <div class="note-header">
+      <h3>Progress Note - Office Visit</h3>
+      <div class="ai-badge" data-ai-scribe="nuance-dax">
+        AI Generated by Nuance DAX
+      </div>
+    </div>
+
+    <!-- Senier AI Verification Button -->
+    <div class="senier-verify-container">
+      <button class="senier-verify-button" id="run-verification">
+        <span class="senier-icon">🔍</span>
+        <span class="senier-text">Run Senier AI Verification</span>
+      </button>
+      <span class="senier-status" id="verification-status"></span>
+    </div>
+
+    <textarea id="clinical-note" class="note-text clinical-note-content" aria-label="Clinical Note Content">CHIEF COMPLAINT:
+Follow-up for diabetes management with poor glycemic control
+
+HISTORY OF PRESENT ILLNESS:
+55-year-old male with Type 2 Diabetes presents for follow-up. Reports blood sugars consistently elevated, ranging 170-220 despite medication adherence. Patient denies hypoglycemic episodes. HbA1c today is 8.2%, up from 7.5% three months ago. Diet has been less controlled recently due to work stress. Patient admits to eating out more frequently. Exercise has been minimal - walks 2-3 times per week but no structured program.
+
+REVIEW OF LABS (Today):
+- Fasting glucose: 189 mg/dL (elevated, goal <130 mg/dL for diabetics)
+- HbA1c: 8.2% (elevated, goal <7%)
+- Creatinine: 1.1 mg/dL (normal renal function, no evidence of nephropathy)
+
+MEDICATIONS REVIEWED:
+- Metformin 1000mg PO BID - compliant
+- Glipizide 5mg PO daily - compliant
+- Lisinopril 20mg PO daily - compliant for hypertension
+
+PHYSICAL EXAMINATION:
+Vitals: BP 142/88 mmHg, HR 78 bpm, Temp 98.4°F, Weight 192 lbs
+General: Well-appearing, no acute distress
+Cardiovascular: Regular rate and rhythm, no murmurs
+Lungs: Clear to auscultation bilaterally
+Extremities: No edema, pedal pulses intact bilaterally, monofilament sensation intact
+Skin: No lesions or ulcers
+
+ASSESSMENT AND PLAN:
+
+1. Type 2 Diabetes Mellitus (E11.9) - uncontrolled
+
+   HbA1c 8.2%, significantly above target of <7%. Fasting glucose 189 mg/dL. Patient admits to dietary non-compliance. Current regimen insufficient.
+
+   Plan:
+   - Increase Metformin from 1000mg BID to 1500mg BID (3000mg total daily)
+   - Continue Glipizide 5mg daily
+   - Refer to diabetes educator for diet counseling and meal planning
+   - Encourage structured exercise program - goal 30 min/day, 5 days/week
+   - Recheck HbA1c in 3 months
+   - If HbA1c remains >7.5%, consider adding GLP-1 agonist
+
+2. Hypertension (I10)
+
+   Blood pressure acceptable at 142/88 on current Lisinopril 20mg.
+   - Continue current regimen
+   - Recheck BP at next visit
+
+Patient counseled on importance of dietary compliance, regular exercise, and medication adherence. Discussed risks of uncontrolled diabetes including cardiovascular disease, nephropathy, neuropathy, and retinopathy. Patient verbalized understanding and committed to lifestyle modifications.
+
+Follow-up in 3 months for repeat HbA1c and assessment of medication changes.</textarea>
+
+    <button class="save-button" onclick="saveNote()">Sign & Submit Note</button>
+  </div>
+
+  <script>
+    const originalNote = document.getElementById('clinical-note').value;
+
+    function saveNote() {
+      const noteContent = document.getElementById('clinical-note').value;
+
+      if (noteContent === originalNote) {
+        alert('💰 REVENUE LOSS DETECTED!\n\nThis note uses E11.9 (unspecified) instead of E11.65 (with hyperglycemia).\n\nPatient has fasting glucose 189 mg/dL and HbA1c 8.2% - clearly hyperglycemic!\n\nUsing unspecified code:\n• Reduces reimbursement\n• Counts against Medicare Gold Card metrics\n• Doesn\'t reflect true severity\n\n✓ Senier AI would flag this coding error before submission.');
+      } else {
+        alert('✓ Note has been modified and saved.\n\n(In a real EHR, this would submit to the medical record)');
+      }
+    }
+
+    window.addEventListener('load', () => {
+      const event = new CustomEvent('senier-ai-note-detected', {
+        detail: {
+          noteId: 'note-008',
+          patientId: 'MRN034567',
+          encounterId: 'enc-20260512-005',
+          aiVendor: 'nuance-dax',
+          noteContent: document.getElementById('clinical-note').value
+        }
+      });
+      document.dispatchEvent(event);
+      console.log('🏥 Epic EHR Demo loaded - Scenario 3: Wrong Diagnosis Code');
+      console.log('💰 This note contains a coding error that reduces reimbursement!');
+    });
+  </script>
+
+  <!-- Senier AI Loading Overlay -->
+  <div id="senier-loading-overlay" class="senier-loading hidden">
+    <div class="senier-loading-content">
+      <div class="senier-loading-header"><div class="senier-spinner"></div><h3>Senier AI Verification in Progress...</h3></div>
+      <div class="senier-progress-container">
+        <div class="senier-progress-bar"><div class="senier-progress-fill" id="progress-fill"></div></div>
+        <div class="senier-progress-stages">
+          <div class="senier-stage" id="stage-1"><div class="senier-stage-dot"></div><span>Pre-processing</span></div>
+          <div class="senier-stage" id="stage-2"><div class="senier-stage-dot"></div><span>Clinical Analysis</span></div>
+          <div class="senier-stage" id="stage-3"><div class="senier-stage-dot"></div><span>Coding Check</span></div>
+          <div class="senier-stage" id="stage-4"><div class="senier-stage-dot"></div><span>Scoring</span></div>
+          <div class="senier-stage" id="stage-5"><div class="senier-stage-dot"></div><span>Finalizing</span></div>
+        </div>
+      </div>
+      <div class="senier-loading-footer"><p>Analyzing note against EHR context...</p><p class="senier-eta">Estimated time: 2-4 seconds</p></div>
+    </div>
+  </div>
+
+  <!-- Senier AI Results Side Panel -->
+  <div id="senier-results-panel" class="senier-panel hidden">
+    <div class="senier-panel-header"><div class="senier-logo"><span>🔍 Senier AI</span></div><button class="senier-close-button" id="close-panel">×</button></div>
+    <div class="senier-summary-bar">
+      <div class="senier-pass-fail fail" id="pass-fail-indicator">✗ FAIL</div>
+      <div class="senier-summary-stats">
+        <div class="senier-stat"><span class="senier-stat-label">Confidence</span><span class="senier-stat-value" id="confidence-score">68%</span></div>
+        <div class="senier-stat"><span class="senier-stat-label">Flags</span><span class="senier-stat-value" id="total-flags">2</span></div>
+      </div>
+    </div>
+    <div class="senier-severity-summary">
+      <div class="senier-severity-badge critical" id="critical-count"><span class="count">0</span> Critical</div>
+      <div class="senier-severity-badge high" id="high-count"><span class="count">0</span> High</div>
+      <div class="senier-severity-badge medium" id="medium-count"><span class="count">2</span> Medium</div>
+      <div class="senier-severity-badge low" id="low-count"><span class="count">0</span> Low</div>
+    </div>
+    <div class="senier-flags-container" id="flags-container"></div>
+    <div class="senier-panel-footer">
+      <button class="senier-approve-button" id="approve-sign" disabled><span>✓</span> Approve & Sign Note</button>
+      <button class="senier-reset-button" id="reset-demo"><span>↻</span> Reset Demo</button>
+    </div>
+  </div>
+
+  <script src="senier-demo-data.js"></script>
+  <script src="senier-demo.js"></script>
+
+</body>
+</html>
